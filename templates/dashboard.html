@@ -2,20 +2,129 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Agri-Notify</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f5e9, #f0f4f0);
+        }
+        .weather-hero {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32, #388e3c);
+            border-radius: 20px;
+            color: white;
+            padding: 40px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+        .weather-hero h2, .weather-hero p, .weather-hero h4 {
+            color: white !important;
+        }
+        .weather-stat {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .forecast-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+        .forecast-card:hover {
+            transform: translateY(-5px);
+        }
+        .navbar {
+            box-shadow: 0 2px 15px rgba(0,0,0,0.2);
+        }
+        .alert-card {
+            border-left: 5px solid;
+            border-radius: 10px;
+        }
+        .alert-high { border-left-color: #dc3545; }
+        .alert-medium { border-left-color: #ffc107; }
+    </style>
 </head>
 <body>
 
+    <!-- Navbar -->
     <nav class="navbar navbar-dark bg-success">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="/">🌾 Agri-Notify</a>
+            <a class="navbar-brand fw-bold fs-4" href="/">🌾 Agri-Notify</a>
+            <div>
+                <span class="text-white me-3">👋 Hello, {{ user_name }}!</span>
+                <a href="/alerts" class="btn btn-outline-light me-2">🚨 My Alerts</a>
+                <a href="/logout" class="btn btn-outline-light">Logout</a>
+            </div>
         </div>
     </nav>
 
-    <div class="container mt-5 text-center">
-        <h1 class="text-success">Welcome to Dashboard!</h1>
-        <p>Login successful! ✅</p>
+    <div class="container mt-4">
+
+        <!-- Weather Hero Card -->
+        <div class="weather-hero mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="fw-bold">🌍 {{ city }}</h2>
+                    <p class="fs-5 text-capitalize">{{ description }}</p>
+                    <h1 class="display-3 fw-bold">{{ temperature }}°C</h1>
+                </div>
+                <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <div class="weather-stat text-center">
+                                <h3>💧</h3>
+                                <h4>{{ humidity }}%</h4>
+                                <p class="mb-0">Humidity</p>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="weather-stat text-center">
+                                <h3>🌧️</h3>
+                                <h4>{{ rainfall }}mm</h4>
+                                <p class="mb-0">Rainfall</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts Section -->
+        {% if alerts %}
+        <div class="mb-4">
+            <h4 class="text-danger mb-3">🚨 Weather Alerts</h4>
+            {% for alert in alerts %}
+                <div class="card alert-card mb-2 p-3 {% if alert.severity == 'High' %}alert-high{% else %}alert-medium{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{% if alert.severity == 'High' %}🔴{% else %}🟡{% endif %} {{ alert.type }}</strong>
+                            <p class="mb-0 text-muted">{{ alert.message }}</p>
+                        </div>
+                        <span class="badge bg-{{ 'danger' if alert.severity == 'High' else 'warning' }}">
+                            {{ alert.severity }}
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- 5 Day Forecast -->
+        <h4 class="text-success mb-3">📅 5 Day Forecast</h4>
+        <div class="row">
+            {% for day in forecast %}
+            <div class="col">
+                <div class="card forecast-card text-center p-3 mb-3">
+                    <h6 class="text-muted">{{ day.date }}</h6>
+                    <h3>🌤️</h3>
+                    <h4 class="text-success fw-bold">{{ day.temp }}°C</h4>
+                    <small class="text-muted text-capitalize">{{ day.description }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
     </div>
 
 </body>
